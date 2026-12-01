@@ -5,12 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-01
 
 ### Security
-- `fetch_sdk` fails closed when the release config has no SHA-256 for the
-  requested version. Use `allow_unverified` / `--allow-unverified` to override.
+- BREAKING: `fetch_sdk` fails closed when the release config has no SHA-256 for
+  the requested version. Use `allow_unverified` / `--allow-unverified` to
+  override. Platforms without a published hash (`node`, `unity`) and pinned
+  older versions need the override.
 - The config SHA-256 applies to `last_version` only, not to pinned versions.
+
+### Changed
+- Bump `unzipper` to 0.12.5 and `prettier` to 3.9.4.
 
 ## [1.1.0] - 2026-10-20
 

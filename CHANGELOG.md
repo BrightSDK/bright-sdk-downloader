@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+- `fetch_sdk` fails closed when the release config has no SHA-256 for the
+  requested version. Use `allow_unverified` / `--allow-unverified` to override.
+- The config SHA-256 applies to `last_version` only, not to pinned versions.
+
 ## [1.1.0] - 2026-10-20
 
 ### Changed

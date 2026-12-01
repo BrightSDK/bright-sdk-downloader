@@ -131,9 +131,15 @@ const {
 
 Returns `{platform, version, url, sha256?}`.
 
-### `fetch_sdk(platform, version?, output?)`
+### `fetch_sdk(platform, version?, output?, opts?)`
 
-Downloads + extracts. Returns `{platform, version, url, output}`.
+Downloads, verifies SHA-256, extracts. Returns
+`{platform, version, url, output}`.
+
+Fails closed: if the release config has no SHA-256 for the version, it throws
+before the download. The config hash covers `last_version` only. To skip the
+check, pass `{allow_unverified: true}` (CLI: `--allow-unverified`). The
+archive is then not verified and a warning is printed.
 
 ### `list_platforms()`
 

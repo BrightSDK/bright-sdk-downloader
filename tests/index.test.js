@@ -102,3 +102,69 @@ describe('verify_file_sha256()', function () {
         expect(err.message).to.include('SHA-256 mismatch');
     });
 });
+
+describe('sha256 policy', function () {
+    const https = require('follow-redirects').https;
+    const { EventEmitter } = require('events');
+    const { resolve_sdk, fetch_sdk } = require('../src/index.js');
+    const orig_get = https.get;
+    const orig_key = process.env.SDK_API_KEY;
+    const config = sha256 => ({
+        templates: { base: 'https://cdn.example.com/static' },
+        platforms: {
+            win: {
+                url_tpl: '{{base}}/sdk_{{platform}}-{{version}}.zip',
+                last_version: '1.0.0',
+                ...(sha256 && { sha256 }),
+            },
+        },
+    });
+    const stub_config = body => {
+        https.get = (url, opt, cb) => {
+            const request = new EventEmitter();
+            request.setTimeout = () => {};
+            setImmediate(() => {
+                const response = new EventEmitter();
+                response.statusCode = 200;
+                cb(response);
+                response.emit('data', JSON.stringify(body));
+                response.emit('end');
+            });
+            return request;
+        };
+    };
+
+    beforeEach(function () {
+        process.env.SDK_API_KEY = 'test';
+    });
+
+    afterEach(function () {
+        https.get = orig_get;
+        if (orig_key === undefined) delete process.env.SDK_API_KEY;
+        else process.env.SDK_API_KEY = orig_key;
+    });
+
+    it('resolve_sdk returns sha256 for last_version', async function () {
+        stub_config(config('abc'));
+        const r = await resolve_sdk('win', 'latest');
+        expect(r.sha256).to.equal('abc');
+    });
+
+    it('resolve_sdk omits sha256 for a pinned older version', async function () {
+        stub_config(config('abc'));
+        const r = await resolve_sdk('win', '0.9.0');
+        expect(r.sha256).to.equal(undefined);
+    });
+
+    it('fetch_sdk fails closed without sha256', async function () {
+        stub_config(config());
+        let err;
+        try {
+            await fetch_sdk('win', 'latest', require('os').tmpdir());
+        } catch (e) {
+            err = e;
+        }
+        expect(err).to.be.an('error');
+        expect(err.message).to.match(/No SHA-256/);
+    });
+});

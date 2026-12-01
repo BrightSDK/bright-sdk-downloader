@@ -14,6 +14,7 @@ const parse_args = args => {
             result.version = args[++i];
         else if ((arg == '--output' || arg == '-o') && args[i + 1])
             result.output = args[++i];
+        else if (arg == '--allow-unverified') result.allow_unverified = true;
         else if (!arg.startsWith('-') && !result.platform)
             result.platform = arg;
     }
@@ -61,6 +62,7 @@ const run = async () => {
                 argv.version,
                 argv.output,
                 {
+                    allow_unverified: argv.allow_unverified,
                     on_step: step => {
                         if (steps[step]) tracker.updateStep(steps[step]);
                     },

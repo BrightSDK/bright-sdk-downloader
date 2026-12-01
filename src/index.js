@@ -92,7 +92,9 @@ const resolve_sdk = async (platform_key, version = 'latest') => {
         );
     }
     const result = { platform: platform_key, version: ver, url };
-    if (platform_data.sha256) result.sha256 = platform_data.sha256;
+    // the config hash is for last_version only
+    if (platform_data.sha256 && ver == platform_data.last_version)
+        result.sha256 = platform_data.sha256;
     return result;
 };
 
@@ -155,10 +157,23 @@ const fetch_sdk = async (
     platform_key,
     version = 'latest',
     output = '.',
-    { on_step } = {},
+    { on_step, allow_unverified } = {},
 ) => {
     on_step && on_step('resolve');
     const resolved = await resolve_sdk(platform_key, version);
+    if (!resolved.sha256) {
+        if (!allow_unverified) {
+            throw new Error(
+                `No SHA-256 for ${platform_key}@${resolved.version}: ` +
+                    'refusing to extract an unverified archive ' +
+                    '(set allow_unverified to override)',
+            );
+        }
+        process.stderr.write(
+            `WARNING: no SHA-256 for ${platform_key}@${resolved.version}, ` +
+                'archive is not verified\n',
+        );
+    }
     const out_dir = path.resolve(output);
     await fs.ensureDir(out_dir);
     const url_path = new URL(resolved.url).pathname;

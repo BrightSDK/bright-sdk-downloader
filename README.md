@@ -1,5 +1,11 @@
 # bright-sdk-download
 
+> **Deprecated.** This package is retired. Use
+> [bright-sdk-downloader-rs](https://github.com/BrightSDK/bright-sdk-downloader-rs):
+> one native binary and library with the same commands (`resolve`, `fetch`,
+> `platforms`) and the same `-p`, `-v` and `-o` options. No BrightSDK
+> integration tool uses this package any more. The last release is 2.0.0.
+
 > BrightSDK download CLI — resolve versions, fetch and extract SDK archives.
 
 [![E2E](https://github.com/BrightSDK/bright-sdk-downloader/actions/workflows/e2e.yml/badge.svg)](https://github.com/BrightSDK/bright-sdk-downloader/actions/workflows/e2e.yml)
